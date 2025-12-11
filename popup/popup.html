@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h2>Image Compressor</h2>
+
+    <div class="drop-zone" id="drop-zone">
+      <p>Drag & Drop Images Here</p>
+      <button id="select-btn">Select Image</button>
+      <p class="max-info">Max File Size: 10MB</p>
+      <input type="file" id="file-input" accept="image/*" hidden />
+    </div>
+
+    <div class="setting">
+      <div class="setting-item">
+        <label for="quality">Quality</label>
+        <div class="quality-labels">
+          <span>Low</span>
+          <span>Medium</span>
+          <span>High</span>
+        </div>
+        <input type="range" id="quality" min="1" max="100" value="50" />
+      </div>
+      <div class="setting-item">
+        <label for="size">Size</label>
+        <select id="size">
+          <option value="original">Original</option>
+          <option value="1080">1080</option>
+          <option value="720">720</option>
+          <option value="480">480</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WEBP</option>
+          <option value="avif">AVIF</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button id="process-btn">Process Images</button>
+      <button id="download-btn" class="btn">
+        <span class="text">Download</span>
+        <div id="progressBar"></div>
+      </button>
+    </div>
+
+    <script src="popup.js" defer></script>
+  </body>
+</html>

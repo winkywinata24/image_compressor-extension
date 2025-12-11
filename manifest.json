@@ -1,0 +1,11 @@
+{
+    "manifest_version": 3,
+    "name": "Image Compressor",
+    "version": "1.0",
+    "description": "Optimize all your image",
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_icon": "images/icon.png"
+    },
+    "permissions": ["storage"]
+}
