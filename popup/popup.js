@@ -9,9 +9,9 @@ const formatSelect = document.getElementById("format");
 const bar = document.getElementById("progressBar");
 const imageName = document.querySelector(".max-info");
 
-let selectedFile = null;
+let selectedFiles = [];
 let worker = null;
-let compressedBlob = null;
+let zipBlob = null;
 
 downloadBtn.disabled = true;
 
@@ -29,10 +29,15 @@ dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropZone.classList.remove("drag-over");
 
-  const file = e.dataTransfer.files[0];
-  if (file && file.type.startsWith("image/")) {
-    imageName.textContent = file.name;
-    handleFileSelect(file);
+  const files = [...e.dataTransfer.files].filter((f) =>
+    f.type.startsWith("image/")
+  );
+
+  if (files.length > 0) {
+    selectedFiles = files;
+    imageName.textContent = `${files.length} images selected`;
+    zipBlob = null;
+    downloadBtn.disabled = true;
   }
 });
 
@@ -42,42 +47,32 @@ selectBtn.addEventListener("click", () => {
 });
 
 fileInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (file) {
-    imageName.textContent = file.name;
-    handleFileSelect(file);
+  const files = [...e.target.files].filter((f) => f.type.startsWith("image/"));
+
+  if (files.length > 0) {
+    selectedFiles = files;
+    imageName.textContent = `${files.length} images selected`;
+    zipBlob = null;
+    downloadBtn.disabled = true;
   }
 });
 
-// Save selected file
-function handleFileSelect(file) {
-  console.log("File selected:", file.name);
-  selectedFile = file;
-  compressedBlob = null;
-  downloadBtn.disabled = true;
-}
-
-// Initialize worker
+// Init Worker
 function initWorker() {
   worker = new Worker("/scripts/worker.js");
 
   worker.onmessage = (e) => {
-    const { status, progress, data, message } = e.data;
+    const { status, progress, data } = e.data;
 
     if (status === "PROGRESS") {
       updateDownloadButton(progress);
     }
 
     if (status === "DONE") {
-      compressedBlob = data;
+      zipBlob = data;
       updateDownloadButton(100);
-
       downloadBtn.disabled = false;
       processBtn.disabled = false;
-    }
-
-    if (status === "ERROR") {
-      console.error(message);
     }
   };
 }
@@ -86,8 +81,8 @@ initWorker();
 
 // Process button
 processBtn.addEventListener("click", () => {
-  if (!selectedFile) {
-    alert("Please select an image first!");
+  if (selectedFiles.length === 0) {
+    alert("Please select images first!");
     return;
   }
 
@@ -100,11 +95,9 @@ processBtn.addEventListener("click", () => {
     format: formatSelect.value,
   };
 
-  console.log("Send to worker:", settings);
-
   worker.postMessage({
-    action: "COMPRESS",
-    file: selectedFile,
+    action: "COMPRESS_MULTI",
+    files: selectedFiles,
     settings,
   });
 });
@@ -113,25 +106,24 @@ function updateDownloadButton(progress) {
   bar.style.width = progress + "%";
 
   const label = document.querySelector("#download-btn .text");
-
-  if (!label) return; // biar aman
+  if (!label) return;
 
   if (progress < 100) {
     label.innerText = `Processing ${progress}%...`;
   } else {
-    label.innerText = "Download Ready";
+    label.innerText = "Download ZIP";
   }
 }
 
 // Download button
 downloadBtn.addEventListener("click", () => {
-  if (!compressedBlob) return;
+  if (!zipBlob) return;
 
-  const url = URL.createObjectURL(compressedBlob);
+  const url = URL.createObjectURL(zipBlob);
   const a = document.createElement("a");
 
   a.href = url;
-  a.download = `compressed-image.${formatSelect.value}`;
+  a.download = `compressed-images.zip`;
   a.click();
 
   URL.revokeObjectURL(url);
